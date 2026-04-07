@@ -5,7 +5,7 @@ import sendgrid
 import os
 from sendgrid.helpers.mail import *
 
-contact = Blueprint('product', __name__, url_prefix="/contact")
+contact = Blueprint('contact', __name__, url_prefix="/contact")
 
 RECIPIENT_EMAIL = "martin.vasseur27@gmail.com"
 
