@@ -1,81 +1,36 @@
-# Helm Product API
+# helm-contact
 
-Flask REST API for product and category management.
+Flask API to send contact form emails via SendGrid.
 
-Base URL: `http://localhost:5003`
+## Environment variables
 
-In `TEST_MODE`, use `admin-token` or `user-token` as Bearer tokens.
+| Variable | Description |
+|---|---|
+| `SENDGRID_API_KEY` | SendGrid API key |
 
----
+## Routes
 
-## Permissions matrix
+### POST /contact/create
 
-| Action                            | Anonymous | User (10% off) | Admin |
-|-----------------------------------|:---------:|:--------------:|:-----:|
-| Lister les produits               | ✓         | ✓              | ✓     |
-| Lister les catégories             | ✓         | ✓              | ✓     |
-| Créer un produit                  | ✗         | ✗              | ✓     |
-| Modifier un produit               | ✗         | ✗              | ✓     |
-| Supprimer un produit              | ✗         | ✗              | ✓     |
+Send a contact email.
 
----
-
-## Products
-
-### List all products
+**Required fields:** `name`, `email`, `subject`, `content`
 
 ```bash
-# Tous les produits (anonyme)
-curl http://localhost:5003/product/list
-
-# Filtrés par catégorie
-curl "http://localhost:5003/product/list?categories=travel"
-
-# User — réduction 10% appliquée
-curl http://localhost:5003/product/list \
-  -H "Authorization: Bearer user-token"
-
-# User — filtrés par catégorie avec réduction
-curl "http://localhost:5003/product/list?categories=travel" \
-  -H "Authorization: Bearer user-token"
-
-# Admin — prix plein
-curl http://localhost:5003/product/list \
-  -H "Authorization: Bearer admin-token"
-```
-
-### Create a product (admin only)
-
-```bash
-curl -X POST http://localhost:5003/product/create \
-  -H "Authorization: Bearer admin-token" \
+curl -X POST http://localhost:5004/contact/create \
   -H "Content-Type: application/json" \
-  -d '{"name": "Helm Classic", "price": 99.90, "description": "A great helmet", "categories": ["road", "travel"]}'
+  -d '{"name": "John Doe", "email": "john@example.com", "subject": "Hello", "content": "I would like to get in touch."}'
 ```
 
-### Update a product (admin only)
+**Responses:**
 
-```bash
-curl -X PUT http://localhost:5003/product/1 \
-  -H "Authorization: Bearer admin-token" \
-  -H "Content-Type: application/json" \
-  -d '{"price": 89.90, "categories": ["road"]}'
+```json
+// 200
+{"msg": "Email sent successfully"}
+
+// 400
+{"msg": "name, email, subject, and content are required"}
+
+// 500
+{"msg": "Failed to send email"}
 ```
-
-### Delete a product (admin only)
-
-```bash
-curl -X DELETE http://localhost:5003/product/1 \
-  -H "Authorization: Bearer admin-token"
-```
-
----
-
-## Categories
-
-### List all categories
-
-```bash
-curl http://localhost:5003/product/categories
-```
-
